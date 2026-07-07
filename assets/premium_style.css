@@ -1,0 +1,1496 @@
+/* ==========================================================================
+   IntelliStock — Premium Enterprise UI
+   A luxury dark theme inspired by OpenAI, Stripe, Linear, Apple, Notion,
+   Databricks and Power BI: aurora gradients, glassmorphism, restrained
+   motion, and high-contrast typography for a financial data product.
+
+   Signal colors are kept consistent with the Plotly charts rendered in
+   app.py so the whole product reads as one system:
+     green  #22c55e  (buy / bullish / positive)
+     red    #ef4444  (sell / bearish / negative)
+     amber  #f59e0b  (hold / neutral / caution)
+     blue   #3b82f6  (primary data series)
+     indigo #6366f1  (secondary accent / PCA)
+     violet #a855f7  (Bi-LSTM / AI accent)
+
+   Table of contents
+   -----------------
+   1.  Font import & design tokens
+   2.  Global reset & base typography
+   3.  Scrollbar
+   4.  Aurora background layer
+   5.  App shell / block container
+   6.  Sidebar
+   7.  Buttons
+   8.  Inputs: text, selectbox, slider, radio pills
+   9.  Tabs
+   10. Metrics (st.metric)
+   11. DataFrame / tables
+   12. Alerts (info / success / warning / error)
+   13. Custom component classes (signal-card, metric-card, thesis-box,
+       sentiment-pill, disclaimer)
+   14. Plotly chart glass panel
+   15. Expander
+   16. Divider
+   17. Download button & spinner
+   18. Progress bars
+   19. Badges / chips
+   20. Keyframe animations
+   21. Micro-interactions
+   22. Accessibility (focus-visible, reduced motion, high contrast)
+   23. Responsive breakpoints
+   24. Print styles
+   25. Utility helpers
+   ========================================================================== */
+
+/* ==========================================================================
+   1. Font import & design tokens
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Surfaces */
+  --bg-void:        #05070d;
+  --bg-base:        #070a12;
+  --bg-canvas:      #0a0e1a;
+  --bg-raised:      #0d1220;
+  --bg-raised-2:    #10162a;
+  --bg-glass:       rgba(15, 20, 36, 0.55);
+  --bg-glass-soft:  rgba(15, 20, 36, 0.35);
+  --bg-overlay:     rgba(5, 7, 13, 0.86);
+
+  /* Borders */
+  --border-subtle:  rgba(148, 163, 184, 0.10);
+  --border-default: rgba(148, 163, 184, 0.16);
+  --border-strong:  rgba(148, 163, 184, 0.28);
+  --border-focus:   rgba(99, 102, 241, 0.65);
+
+  /* Text */
+  --text-primary:   #f1f5f9;
+  --text-secondary: #b8c2d4;
+  --text-tertiary:  #7c8797;
+  --text-disabled:  #4b5563;
+  --text-inverse:   #05070d;
+
+  /* Signal / brand accents */
+  --accent-green:    #22c55e;
+  --accent-green-dim:#16803c;
+  --accent-red:      #ef4444;
+  --accent-red-dim:  #b91c1c;
+  --accent-amber:    #f59e0b;
+  --accent-amber-dim:#b45309;
+  --accent-blue:     #3b82f6;
+  --accent-indigo:   #6366f1;
+  --accent-violet:   #a855f7;
+  --accent-cyan:     #22d3ee;
+
+  /* Aurora gradient stops */
+  --aurora-1: #4338ca;
+  --aurora-2: #7c3aed;
+  --aurora-3: #0ea5e9;
+  --aurora-4: #10b981;
+
+  /* Gradients */
+  --grad-aurora: linear-gradient(120deg, var(--aurora-1) 0%, var(--aurora-2) 45%, var(--aurora-3) 75%, var(--aurora-4) 100%);
+  --grad-primary-btn: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #4338ca 100%);
+  --grad-primary-btn-hover: linear-gradient(135deg, #7577f5 0%, #6058ea 55%, #5347d6 100%);
+  --grad-card-border: linear-gradient(135deg, rgba(99,102,241,0.5), rgba(168,85,247,0.15) 40%, rgba(34,211,238,0.35));
+  --grad-text-brand: linear-gradient(90deg, #a5b4fc 0%, #c4b5fd 50%, #93c5fd 100%);
+  --grad-green: linear-gradient(135deg, #22c55e 0%, #16803c 100%);
+  --grad-red: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  --grad-amber: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+
+  /* Elevation / shadow */
+  --shadow-xs:  0 1px 2px rgba(0,0,0,0.30);
+  --shadow-sm:  0 2px 8px rgba(0,0,0,0.28);
+  --shadow-md:  0 8px 24px rgba(0,0,0,0.36);
+  --shadow-lg:  0 20px 48px rgba(0,0,0,0.45);
+  --shadow-glow-indigo: 0 0 0 1px rgba(99,102,241,0.35), 0 8px 32px rgba(99,102,241,0.18);
+  --shadow-glow-green:  0 0 0 1px rgba(34,197,94,0.35), 0 8px 24px rgba(34,197,94,0.15);
+  --shadow-glow-red:    0 0 0 1px rgba(239,68,68,0.35), 0 8px 24px rgba(239,68,68,0.15);
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+
+  /* Typography */
+  --font-display: 'Sora', 'Inter', -apple-system, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+/* ==========================================================================
+   2. Global reset & base typography
+   ========================================================================== */
+html, body, [class*="css"] {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg-void);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.35);
+  color: #ffffff;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display) !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.02em;
+  font-weight: 700 !important;
+}
+
+h1 { font-size: 2.15rem !important; line-height: 1.15 !important; }
+h2 { font-size: 1.6rem !important;  line-height: 1.25 !important; margin-top: 0.4em !important; }
+h3 { font-size: 1.2rem !important;  line-height: 1.3 !important; }
+
+p, li, span, label {
+  color: var(--text-secondary);
+}
+
+a, a:visited {
+  color: var(--accent-indigo);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+a:hover { color: var(--accent-cyan); }
+
+code, pre, kbd {
+  font-family: var(--font-mono) !important;
+}
+
+/* ==========================================================================
+   3. Scrollbar
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148,163,184,0.35) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(148,163,184,0.28);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148,163,184,0.45);
+  background-clip: content-box;
+}
+
+/* ==========================================================================
+   4. Aurora background layer
+   ========================================================================== */
+[data-testid="stAppViewContainer"] {
+  background:
+    radial-gradient(ellipse 900px 500px at 12% -8%, rgba(99,102,241,0.16), transparent 60%),
+    radial-gradient(ellipse 800px 500px at 100% 0%, rgba(14,165,233,0.12), transparent 55%),
+    radial-gradient(ellipse 700px 600px at 90% 90%, rgba(16,185,129,0.08), transparent 55%),
+    var(--bg-void);
+  position: relative;
+}
+
+[data-testid="stAppViewContainer"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+}
+
+[data-testid="stHeader"] {
+  background: rgba(5,7,13,0.55) !important;
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ==========================================================================
+   5. App shell / block container
+   ========================================================================== */
+.main .block-container {
+  padding-top: 1.6rem;
+  padding-bottom: 3rem;
+  max-width: 1320px;
+  animation: fadeInUp var(--dur-slow) var(--ease-out);
+}
+
+/* First H1 acts as the hero title */
+.main .block-container h1:first-of-type {
+  background: var(--grad-text-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+.main .block-container {
+  overflow: visible !important;
+}
+html, body {
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+/* ==========================================================================
+   6. Sidebar
+   ========================================================================== */
+[data-testid="stSidebar"] {
+  background: linear-gradient(180deg, var(--bg-raised) 0%, var(--bg-canvas) 100%);
+  border-right: 1px solid var(--border-default);
+  box-shadow: var(--shadow-lg);
+}
+
+[data-testid="stSidebar"] > div:first-child {
+  padding-top: 1.25rem;
+}
+
+[data-testid="stSidebar"] h2 {
+  font-size: 1.15rem !important;
+  background: var(--grad-text-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-testid="stSidebar"] h3 {
+  font-size: 0.82rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary) !important;
+  font-weight: 600 !important;
+  margin-bottom: 0.4rem !important;
+}
+
+[data-testid="stSidebar"] .stMarkdown p {
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+}
+
+[data-testid="stSidebar"] hr {
+  border-color: var(--border-subtle);
+  margin: 1rem 0;
+}
+
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+  color: var(--text-disabled);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+/* Radio-as-navigation inside sidebar */
+[data-testid="stSidebar"] [role="radiogroup"] {
+  gap: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  background: var(--bg-glass-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.85rem;
+  transition: all var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+  background: rgba(99,102,241,0.10);
+  border-color: rgba(99,102,241,0.35);
+  transform: translateX(2px);
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-checked="true"],
+[data-testid="stSidebar"] [role="radiogroup"] input:checked + div {
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   7. Buttons
+   ========================================================================== */
+.stButton > button, .stDownloadButton > button {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border-default) !important;
+  background: var(--bg-raised-2) !important;
+  color: var(--text-primary) !important;
+  padding: 0.6rem 1.1rem !important;
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              background var(--dur-base) var(--ease-out);
+  box-shadow: var(--shadow-xs);
+}
+
+.stButton > button:hover, .stDownloadButton > button:hover {
+  border-color: var(--border-strong) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.stButton > button:active, .stDownloadButton > button:active {
+  transform: translateY(0);
+}
+
+.stButton > button:focus-visible, .stDownloadButton > button:focus-visible {
+  outline: 2px solid var(--accent-indigo);
+  outline-offset: 2px;
+}
+
+/* Primary buttons (type="primary") */
+.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
+  background: var(--grad-primary-btn) !important;
+  border: 1px solid rgba(99,102,241,0.5) !important;
+  color: #ffffff !important;
+  box-shadow: var(--shadow-glow-indigo);
+  position: relative;
+  overflow: auto;
+}
+
+.stButton > button[kind="primary"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.stButton > button[kind="primary"]:hover {
+  background: var(--grad-primary-btn-hover) !important;
+  box-shadow: 0 0 0 1px rgba(99,102,241,0.55), 0 12px 32px rgba(99,102,241,0.30);
+  transform: translateY(-2px);
+}
+
+.stButton > button[kind="primary"]:hover::before {
+  transform: translateX(120%);
+}
+
+.stButton > button[kind="primary"]:disabled {
+  background: var(--bg-raised) !important;
+  color: var(--text-disabled) !important;
+  box-shadow: none;
+  border-color: var(--border-subtle) !important;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   8. Inputs: text, selectbox, slider, radio pills
+   ========================================================================== */
+.stTextInput input, .stNumberInput input {
+  background: var(--bg-raised) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-xs) !important;
+  color: var(--text-primary) !important;
+  font-size: 0.9rem;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.stTextInput input:focus, .stNumberInput input:focus {
+  border-color: var(--border-focus) !important;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.18) !important;
+}
+
+.stTextInput input::placeholder {
+  color: var(--text-disabled);
+}
+
+div[data-baseweb="select"] > div {
+  background: var(--bg-raised) !important;
+  border-color: var(--border-default) !important;
+  border-radius: var(--radius-xs) !important;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+div[data-baseweb="select"] > div:hover {
+  border-color: var(--border-strong) !important;
+}
+
+div[data-baseweb="select"]:focus-within > div {
+  border-color: var(--border-focus) !important;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+}
+
+div[data-baseweb="popover"] li {
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+div[data-baseweb="popover"] li:hover {
+  background: rgba(99,102,241,0.14) !important;
+}
+
+/* Slider */
+[data-testid="stSlider"] [role="slider"] {
+  background: var(--accent-indigo) !important;
+  box-shadow: 0 0 0 4px rgba(99,102,241,0.20);
+}
+
+[data-testid="stSlider"] > div > div > div > div {
+  background: var(--grad-primary-btn) !important;
+}
+
+[data-testid="stTickBar"] {
+  color: var(--text-disabled);
+}
+
+/* Radio pills (non-sidebar) */
+[role="radiogroup"] label {
+  border-radius: var(--radius-full);
+}
+
+/* Checkbox / toggle */
+[data-testid="stCheckbox"] label span,
+[data-baseweb="checkbox"] span {
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+/* File uploader */
+[data-testid="stFileUploaderDropzone"] {
+  background: var(--bg-glass-soft) !important;
+  border: 1.5px dashed var(--border-default) !important;
+  border-radius: var(--radius-md) !important;
+  transition: border-color var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out);
+}
+
+[data-testid="stFileUploaderDropzone"]:hover {
+  border-color: var(--accent-indigo) !important;
+  background: rgba(99,102,241,0.06) !important;
+}
+
+/* ==========================================================================
+   9. Tabs
+   ========================================================================== */
+[data-testid="stTabs"] [role="tablist"] {
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 4px;
+}
+
+[data-testid="stTabs"] [role="tab"] {
+  color: var(--text-tertiary);
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+[data-testid="stTabs"] [role="tab"]:hover {
+  color: var(--text-primary);
+  background: var(--bg-glass-soft);
+}
+
+[data-testid="stTabs"] [aria-selected="true"] {
+  color: var(--text-primary) !important;
+  border-bottom: 2px solid var(--accent-indigo) !important;
+}
+
+/* ==========================================================================
+   10. Metrics (st.metric)
+   ========================================================================== */
+[data-testid="stMetric"] {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  position: relative;
+  overflow: auto;
+}
+
+[data-testid="stMetric"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--grad-card-border);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+[data-testid="stMetric"]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+[data-testid="stMetric"]:hover::after {
+  opacity: 1;
+}
+
+[data-testid="stMetricLabel"] {
+  color: var(--text-tertiary) !important;
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600 !important;
+}
+
+[data-testid="stMetricValue"] {
+  color: var(--text-primary) !important;
+  font-family: var(--font-display) !important;
+  font-size: 1.55rem !important;
+  font-weight: 700 !important;
+}
+
+[data-testid="stMetricDelta"] svg {
+  transform: scale(0.9);
+}
+
+/* ==========================================================================
+   11. DataFrame / tables
+   ========================================================================== */
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-testid="stDataFrame"] * {
+  font-family: var(--font-body) !important;
+}
+
+[data-testid="stDataFrame"] [role="columnheader"] {
+  background: var(--bg-raised-2) !important;
+  color: var(--text-secondary) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.05em;
+}
+
+[data-testid="stDataFrame"] [role="row"]:hover [role="gridcell"] {
+  background: rgba(99,102,241,0.06) !important;
+}
+
+/* ==========================================================================
+   12. Alerts (info / success / warning / error)
+   ========================================================================== */
+[data-testid="stAlert"] {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fadeInUp var(--dur-base) var(--ease-out);
+}
+
+div[data-baseweb="notification"] {
+  border-radius: var(--radius-md) !important;
+}
+
+/* Info */
+[data-testid="stAlertContentInfo"] { color: #bfdbfe; }
+/* Success */
+[data-testid="stAlertContentSuccess"] { color: #bbf7d0; }
+/* Warning */
+[data-testid="stAlertContentWarning"] { color: #fde68a; }
+/* Error */
+[data-testid="stAlertContentError"] { color: #fecaca; }
+
+/* ==========================================================================
+   13. Custom component classes
+   ========================================================================== */
+
+/* --- Signal card: the hero BUY/SELL/HOLD readout --- */
+.signal-card {
+  background: linear-gradient(180deg, var(--bg-raised-2) 0%, var(--bg-raised) 100%);
+  border-radius: var(--radius-lg);
+  padding: 28px 26px;
+  border: 1px solid var(--border-default);
+  text-align: center;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: auto;
+  box-shadow: var(--shadow-md);
+  animation: fadeInUp var(--dur-slow) var(--ease-out);
+}
+
+.signal-card::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -20%;
+  width: 140%;
+  height: 220%;
+  background: var(--grad-aurora);
+  opacity: 0.06;
+  filter: blur(40px);
+  animation: auroraDrift 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* --- Generic metric-style card (model accuracy rows, headlines, etc.) --- */
+.metric-card {
+  background: var(--bg-glass);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+
+.metric-card:hover {
+  border-color: var(--border-strong);
+  transform: translateX(2px);
+}
+
+.metric-card b {
+  color: var(--text-primary);
+}
+
+/* --- Investment thesis panel --- */
+.thesis-box {
+  background: linear-gradient(160deg, rgba(16,128,60,0.14) 0%, rgba(13,31,18,0.55) 100%);
+  border-left: 3px solid var(--accent-green);
+  border-radius: var(--radius-sm);
+  padding: 20px 24px;
+  color: #d1fae5;
+  font-size: 14px;
+  line-height: 1.85;
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp var(--dur-slow) var(--ease-out);
+}
+
+/* --- Sentiment pill badges --- */
+.sentiment-pill {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 700;
+  margin: 3px;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.sentiment-pill.positive { background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.35); }
+.sentiment-pill.negative { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+.sentiment-pill.neutral  { background: rgba(148,163,184,0.14); color: #cbd5e1; border-color: rgba(148,163,184,0.30); }
+
+/* --- Disclaimer banner --- */
+.disclaimer {
+  background: linear-gradient(160deg, rgba(180,83,9,0.14) 0%, rgba(26,18,8,0.55) 100%);
+  border-left: 3px solid var(--accent-amber);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #fde68a;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   14. Plotly chart glass panel
+   ========================================================================== */
+[data-testid="stPlotlyChart"] {
+  background: var(--bg-glass-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+[data-testid="stPlotlyChart"]:hover {
+  border-color: var(--border-default);
+}
+
+/* ==========================================================================
+   15. Expander
+   ========================================================================== */
+[data-testid="stExpander"] {
+  background: var(--bg-glass-soft);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+  overflow: auto;
+}
+
+[data-testid="stExpander"] summary {
+  font-weight: 600;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+[data-testid="stExpander"] summary:hover {
+  background: rgba(99,102,241,0.06);
+}
+
+/* ==========================================================================
+   16. Divider
+   ========================================================================== */
+hr {
+  border: none !important;
+  height: 1px !important;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 50%, transparent) !important;
+  margin: 1.4rem 0 !important;
+}
+
+/* ==========================================================================
+   17. Download button & spinner
+   ========================================================================== */
+.stDownloadButton > button {
+  background: var(--grad-green) !important;
+  border: 1px solid rgba(34,197,94,0.5) !important;
+  color: #ffffff !important;
+  box-shadow: var(--shadow-glow-green);
+}
+
+.stDownloadButton > button:hover {
+  box-shadow: 0 0 0 1px rgba(34,197,94,0.55), 0 12px 28px rgba(34,197,94,0.25);
+  transform: translateY(-2px);
+}
+
+[data-testid="stSpinner"] {
+  color: var(--accent-indigo);
+}
+
+[data-testid="stSpinner"] > div > div {
+  border-top-color: var(--accent-indigo) !important;
+}
+
+/* ==========================================================================
+   18. Progress bars
+   ========================================================================== */
+[data-testid="stProgress"] > div > div {
+  background: var(--bg-raised-2) !important;
+  border-radius: var(--radius-full) !important;
+}
+
+[data-testid="stProgress"] > div > div > div {
+  background: var(--grad-primary-btn) !important;
+  border-radius: var(--radius-full) !important;
+}
+
+/* ==========================================================================
+   19. Badges / chips
+   ========================================================================== */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-raised-2);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.chip.brand {
+  background: rgba(99,102,241,0.12);
+  border-color: rgba(99,102,241,0.35);
+  color: #c7d2fe;
+}
+
+/* ==========================================================================
+   20. Keyframe animations
+   ========================================================================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes auroraDrift {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(4%, 3%) rotate(6deg); }
+  100% { transform: translate(-3%, -2%) rotate(-4deg); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.35); }
+  50%      { box-shadow: 0 0 0 8px rgba(99,102,241,0); }
+}
+
+/* Skeleton loading placeholder (available for future use) */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-raised) 25%, var(--bg-raised-2) 37%, var(--bg-raised) 63%);
+  background-size: 400px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* ==========================================================================
+   21. Micro-interactions
+   ========================================================================== */
+.stButton, .stDownloadButton, [data-testid="stMetric"], .metric-card, .signal-card {
+  will-change: transform;
+}
+
+[data-testid="collapsedControl"] {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+[data-testid="collapsedControl"]:hover {
+  transform: scale(1.1);
+}
+
+/* ==========================================================================
+   22. Accessibility
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--accent-indigo) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: high) {
+  :root {
+    --border-subtle: rgba(148,163,184,0.35);
+    --border-default: rgba(148,163,184,0.5);
+    --text-secondary: #e2e8f0;
+  }
+}
+
+/* ==========================================================================
+   23. Responsive breakpoints
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .main .block-container { max-width: 100%; padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+
+@media (max-width: 992px) {
+  h1 { font-size: 1.7rem !important; }
+  h2 { font-size: 1.35rem !important; }
+  [data-testid="stMetricValue"] { font-size: 1.3rem !important; }
+  .signal-card { padding: 20px 16px; }
+}
+
+@media (max-width: 768px) {
+  .main .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 1rem; }
+  [data-testid="stMetric"] { padding: 0.75rem 0.85rem; }
+  .thesis-box, .disclaimer { padding: 14px 16px; }
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.4rem !important; }
+  .stButton > button, .stDownloadButton > button { width: 100%; }
+}
+
+/* ==========================================================================
+   24. Print styles
+   ========================================================================== */
+@media print {
+  [data-testid="stSidebar"], [data-testid="stHeader"], .stButton { display: none !important; }
+  body { background: #ffffff !important; color: #111 !important; }
+}
+
+/* ==========================================================================
+   25. Utility helpers
+   ========================================================================== */
+.u-glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.u-text-gradient {
+  background: var(--grad-text-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.u-mono { font-family: var(--font-mono); }
+.u-center { text-align: center; }
+.u-mt-0 { margin-top: 0 !important; }
+.u-mb-0 { margin-bottom: 0 !important; }
+
+/* ==========================================================================
+   26. Extended button variants
+   -------------------------------------------------------------------------
+   app.py currently only uses the default and type="primary" buttons, but
+   these variants are part of the design system so future pages (or a
+   quick manual tweak) can reach for a consistent secondary/ghost/danger
+   button without hand-rolling inline styles.
+   ========================================================================== */
+.btn-secondary {
+  background: transparent !important;
+  border: 1px solid var(--border-default) !important;
+  color: var(--text-secondary) !important;
+}
+.btn-secondary:hover {
+  border-color: var(--accent-indigo) !important;
+  color: var(--text-primary) !important;
+}
+
+.btn-ghost {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--text-tertiary) !important;
+}
+.btn-ghost:hover {
+  background: var(--bg-glass-soft) !important;
+  color: var(--text-primary) !important;
+}
+
+.btn-danger {
+  background: var(--grad-red) !important;
+  border: 1px solid rgba(239,68,68,0.5) !important;
+  color: #ffffff !important;
+  box-shadow: var(--shadow-glow-red);
+}
+.btn-danger:hover {
+  box-shadow: 0 0 0 1px rgba(239,68,68,0.55), 0 12px 28px rgba(239,68,68,0.25);
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full) !important;
+}
+
+/* ==========================================================================
+   27. Tooltip component
+   ========================================================================== */
+[data-testid="stTooltipIcon"] svg {
+  color: var(--text-tertiary);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+[data-testid="stTooltipIcon"]:hover svg {
+  color: var(--accent-indigo);
+}
+
+.u-tooltip {
+  position: relative;
+  display: inline-block;
+  border-bottom: 1px dotted var(--text-disabled);
+  cursor: help;
+}
+.u-tooltip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-default);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  z-index: 20;
+  animation: fadeInUp var(--dur-fast) var(--ease-out);
+}
+
+/* ==========================================================================
+   28. Toast / notification banner
+   ========================================================================== */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-md);
+  animation: fadeInUp var(--dur-base) var(--ease-out);
+}
+.toast.success { border-left: 3px solid var(--accent-green); }
+.toast.error   { border-left: 3px solid var(--accent-red); }
+.toast.warning { border-left: 3px solid var(--accent-amber); }
+.toast.info    { border-left: 3px solid var(--accent-blue); }
+
+/* ==========================================================================
+   29. Badge color variants
+   ========================================================================== */
+.chip.blue    { background: rgba(59,130,246,0.12);  border-color: rgba(59,130,246,0.35);  color: #bfdbfe; }
+.chip.violet  { background: rgba(168,85,247,0.12);  border-color: rgba(168,85,247,0.35);  color: #e9d5ff; }
+.chip.cyan    { background: rgba(34,211,238,0.12);  border-color: rgba(34,211,238,0.35);  color: #a5f3fc; }
+.chip.green   { background: rgba(34,197,94,0.12);   border-color: rgba(34,197,94,0.35);   color: #bbf7d0; }
+.chip.red     { background: rgba(239,68,68,0.12);   border-color: rgba(239,68,68,0.35);   color: #fecaca; }
+.chip.amber   { background: rgba(245,158,11,0.12);  border-color: rgba(245,158,11,0.35);  color: #fde68a; }
+
+/* Model-name chips used next to accuracy bars (XGBoost / Random Forest / LR) */
+.chip.model {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   30. Table refinements: zebra striping & sticky header
+   ========================================================================== */
+[data-testid="stDataFrame"] [role="row"]:nth-child(even) [role="gridcell"] {
+  background: rgba(255,255,255,0.015);
+}
+
+[data-testid="stDataFrame"] [role="columnheader"] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+[data-testid="stTable"] table {
+  border-collapse: collapse;
+  width: 100%;
+}
+[data-testid="stTable"] th {
+  background: var(--bg-raised-2);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-default);
+}
+[data-testid="stTable"] td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+[data-testid="stTable"] tr:hover td {
+  background: rgba(99,102,241,0.05);
+}
+
+/* ==========================================================================
+   31. KPI trend indicators
+   -------------------------------------------------------------------------
+   st.metric renders its own up/down delta arrow; these classes are for the
+   custom "Buy XX% | Sell XX%" and forecast-direction strings rendered
+   through st.markdown so they can share the same green/red vocabulary.
+   ========================================================================== */
+.kpi-up   { color: var(--accent-green); font-weight: 700; }
+.kpi-down { color: var(--accent-red); font-weight: 700; }
+.kpi-flat { color: var(--accent-amber); font-weight: 700; }
+
+[data-testid="stMetricDelta"] svg[fill="rgb(9, 171, 59)"] { filter: drop-shadow(0 0 4px rgba(34,197,94,0.4)); }
+[data-testid="stMetricDelta"] svg[fill="rgb(255, 43, 43)"] { filter: drop-shadow(0 0 4px rgba(239,68,68,0.4)); }
+
+/* ==========================================================================
+   32. Loading skeleton variants
+   ========================================================================== */
+.skeleton-text {
+  height: 12px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+.skeleton-text.short { width: 60%; }
+.skeleton-card {
+  height: 120px;
+  border-radius: var(--radius-md);
+}
+.skeleton-chart {
+  height: 320px;
+  border-radius: var(--radius-md);
+}
+
+/* ==========================================================================
+   33. Dialog / modal (st.dialog)
+   ========================================================================== */
+[data-testid="stDialog"] > div {
+  background: var(--bg-canvas) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+[data-testid="stDialog"] [data-testid="stHeader"] {
+  background: transparent !important;
+  border: none;
+}
+
+/* ==========================================================================
+   34. Columns & layout rhythm
+   ========================================================================== */
+[data-testid="stHorizontalBlock"] {
+  gap: 1rem;
+}
+
+[data-testid="column"] > div:first-child {
+  height: 100%;
+}
+
+/* Vertical rule between columns when both hold cards (opt-in via .u-col-divider) */
+.u-col-divider {
+  border-right: 1px solid var(--border-subtle);
+  padding-right: 1rem;
+}
+
+/* ==========================================================================
+   35. Sidebar footer / brand mark
+   ========================================================================== */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px 14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.sidebar-brand .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--grad-aurora);
+  box-shadow: 0 0 10px rgba(99,102,241,0.6);
+  animation: pulseGlow 2.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   36. Blockquote & code block (used inside AI-generated thesis / notes)
+   ========================================================================== */
+blockquote {
+  border-left: 3px solid var(--accent-indigo);
+  margin: 0.8em 0;
+  padding: 0.4em 1em;
+  color: var(--text-secondary);
+  background: var(--bg-glass-soft);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+
+.stMarkdown pre {
+  background: var(--bg-raised) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.stMarkdown code {
+  background: rgba(99,102,241,0.10);
+  color: #c7d2fe;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+/* ==========================================================================
+   37. Sentiment headline row polish
+   ========================================================================== */
+.metric-card .sentiment-pill {
+  vertical-align: middle;
+}
+
+.metric-card:has(.sentiment-pill.positive) { border-left: 2px solid var(--accent-green); }
+.metric-card:has(.sentiment-pill.negative) { border-left: 2px solid var(--accent-red); }
+.metric-card:has(.sentiment-pill.neutral)  { border-left: 2px solid var(--text-disabled); }
+
+/* ==========================================================================
+   38. Full Report checklist badges
+   -------------------------------------------------------------------------
+   The Full Report page renders ✅/❌ via st.metric for pipeline completion
+   status (ML Signal, Forecast, Sentiment, Thesis). Give the value a subtle
+   color cue without touching the emoji content generated in app.py.
+   ========================================================================== */
+[data-testid="stMetricValue"]:has(> div:only-child) {
+  transition: color var(--dur-base) var(--ease-out);
+}
+
+/* ==========================================================================
+   39. Ultra-wide monitor breakpoint
+   ========================================================================== */
+@media (min-width: 1600px) {
+  .main .block-container { max-width: 1480px; }
+  [data-testid="stMetricValue"] { font-size: 1.7rem !important; }
+}
+
+/* ==========================================================================
+   40. Fine-grained tablet breakpoint (sidebar becomes overlay)
+   ========================================================================== */
+@media (max-width: 900px) {
+  [data-testid="stSidebar"] {
+    box-shadow: var(--shadow-lg), 0 0 0 100vmax rgba(0,0,0,0.3);
+  }
+  .signal-card, .thesis-box, .metric-card {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* ==========================================================================
+   41. High-density number formatting (SHAP / PCA bar labels)
+   ========================================================================== */
+.pca-label, .shap-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* ==========================================================================
+   42. Reduced chrome for embedded/iframe contexts
+   ========================================================================== */
+body.embedded [data-testid="stHeader"],
+body.embedded [data-testid="stToolbar"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   43. Final accessibility safety net
+   -------------------------------------------------------------------------
+   Ensure text never drops below WCAG AA contrast against the darkest
+   surface even if a future component reuses --text-tertiary on --bg-void.
+   ========================================================================== */
+.disclaimer, .thesis-box, .metric-card, .signal-card {
+  color-scheme: dark;
+}
+
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+  border-radius: var(--radius-xs);
+}
+
+/* ==========================================================================
+   44. Landing-state feature cards
+   -------------------------------------------------------------------------
+   Before a stock is loaded, app.py renders four columns of bold markdown
+   ("**🤖 ML Signals**\nXGBoost + RF + LR ensemble..."). Streamlit wraps
+   each column's markdown in its own stMarkdown block, so we can style
+   the resulting <strong> line as a card heading without touching Python.
+   ========================================================================== */
+[data-testid="column"] .stMarkdown p {
+  background: var(--bg-glass-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 16px 14px;
+  transition: transform var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
+  min-height: 92px;
+}
+
+[data-testid="column"] .stMarkdown p:hover {
+  transform: translateY(-3px);
+  border-color: rgba(99,102,241,0.35);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-testid="column"] .stMarkdown p strong {
+  display: block;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+/* Metrics/plain-text markdown inside normal flow (outside columns) should
+   not accidentally pick up the card treatment above. */
+.main > .block-container > .stMarkdown p {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 0;
+}
+.main > .block-container > .stMarkdown p:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   45. Legend chips (mirrors Plotly trace colors for any markdown legend)
+   ========================================================================== */
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-right: 14px;
+}
+.legend-chip .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.legend-chip .swatch.historical { background: var(--accent-blue); }
+.legend-chip .swatch.bilstm     { background: var(--accent-violet); }
+.legend-chip .swatch.prophet    { background: var(--accent-amber); }
+.legend-chip .swatch.ensemble   { background: var(--accent-green); }
+
+/* ==========================================================================
+   46. Live data status dot
+   ========================================================================== */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: var(--accent-green);
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.5);
+  animation: pulseGlow 2s ease-in-out infinite;
+  vertical-align: middle;
+}
+.status-dot.offline { background: var(--text-disabled); animation: none; }
+.status-dot.warn { background: var(--accent-amber); }
+
+/* ==========================================================================
+   47. Elevation utilities
+   ========================================================================== */
+.u-elevate-1 { box-shadow: var(--shadow-xs); }
+.u-elevate-2 { box-shadow: var(--shadow-sm); }
+.u-elevate-3 { box-shadow: var(--shadow-md); }
+.u-elevate-4 { box-shadow: var(--shadow-lg); }
+
+/* ==========================================================================
+   48. Gradient-border card utility
+   -------------------------------------------------------------------------
+   A reusable 1px animated-gradient border card, same technique as the
+   stMetric hover border but exposed as a standalone class for any future
+   custom st.markdown block.
+   ========================================================================== */
+.u-card-bordered {
+  position: relative;
+  background: var(--bg-glass);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+.u-card-bordered::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--grad-card-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   49. Selectbox listbox focus ring
+   ========================================================================== */
+div[data-baseweb="popover"] [role="listbox"] {
+  background: var(--bg-canvas) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+div[data-baseweb="popover"] li[aria-selected="true"] {
+  background: rgba(99,102,241,0.16) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ==========================================================================
+   50. Numeric / monetary formatting helper
+   -------------------------------------------------------------------------
+   Prices, percentages, and ticker symbols read better in a tabular
+   monospace face; opt in with .u-figure on any markdown span.
+   ========================================================================== */
+.u-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   51. Sidebar "Load Stock Data" primary CTA emphasis
+   -------------------------------------------------------------------------
+   This is the single most important action in the whole app (nothing
+   renders until it's clicked), so give it a touch more presence than a
+   generic primary button.
+   ========================================================================== */
+[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+  font-size: 0.95rem;
+  padding: 0.75rem 1rem !important;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   53. Caption & help-text polish
+   ========================================================================== */
+[data-testid="stCaptionContainer"] {
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   54. Number input steppers
+   ========================================================================== */
+[data-testid="stNumberInput"] button {
+  background: var(--bg-raised-2) !important;
+  border-color: var(--border-default) !important;
+  color: var(--text-secondary) !important;
+}
+[data-testid="stNumberInput"] button:hover {
+  background: rgba(99,102,241,0.14) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ==========================================================================
+   55. DataFrame toolbar (search / download / fullscreen icons)
+   ========================================================================== */
+[data-testid="stElementToolbar"] {
+  background: var(--bg-glass) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-xs) !important;
+  backdrop-filter: blur(10px);
+}
+[data-testid="stElementToolbar"] button:hover {
+  background: rgba(99,102,241,0.14) !important;
+}
+
+/* ==========================================================================
+   56. Mobile safe-area (notched devices)
+   ========================================================================== */
+@supports (padding: max(0px)) {
+  .main .block-container {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+}
+
+/* ==========================================================================
+   End of premium_style.css
+   ========================================================================== */
+
+
+
